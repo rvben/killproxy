@@ -22,8 +22,7 @@ jobs:
       -
         name: Available platforms
         run: echo ${{ steps.buildx.outputs.platforms }}
-      - name: Build pull request image
-        if: github.event_name == 'pull_request'
+      - name: Verify the image builds for every publish platform
         run: make buildx-check
       - name: Log in to Docker Hub
         if: github.event_name == 'push'
