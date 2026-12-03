@@ -22,17 +22,14 @@ jobs:
       -
         name: Available platforms
         run: echo ${{ steps.buildx.outputs.platforms }}
-      -
-         name: Docker login
-         run: |
-           docker login --username rvben --password ${{ secrets.DOCKER_PASS }}
-      -
-         name: Get run.sh
-         run: |
-           wget https://raw.githubusercontent.com/monokal/docker-tinyproxy/master/run.sh && sed -i 's/sbin/bin/g' run.sh      
-      -
-        name: Run Buildx
-        run: |
-          docker buildx build \
-            --platform linux/386,linux/amd64,linux/arm/v6,linux/arm/v7,linux/arm64,linux/ppc64le,linux/s390x \
-            --output "type=image,push=true" -t rvben/killproxy:latest .
+      - name: Build pull request image
+        if: github.event_name == 'pull_request'
+        run: make buildx-check
+      - name: Log in to Docker Hub
+        if: github.event_name == 'push'
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: make dockerhub-login
+      - name: Publish image
+        if: github.event_name == 'push'
+        run: make buildx-publish
