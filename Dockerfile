@@ -1,4 +1,4 @@
-FROM alpine:3.10
+FROM alpine:3.24
 MAINTAINER Ruben J. Jongejan <ruben.jongejan@gmail.com>
 COPY run.sh /run.sh
 COPY killproxy.sh /killproxy.sh
